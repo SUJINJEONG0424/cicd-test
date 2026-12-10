@@ -38,6 +38,53 @@ jobs:
           tags: |
             jeongsujin/cicd-test:latest
             jeongsujin/cicd-test:${{ github.sha }}
+  # ==============================       
+  # CD : Ubuntu 서버에 Docker 배포
+  # ==============================          
+  deploy:
+    runs-on: ubuntu-latest
+    needs: docker
+
+    steps:
+      # 7. Tailscale 네트워크 연결 
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{secrets.TAILSCALE_AUTHKEY}}
+          ping: ${{secrets.UBUNTU_HOST}}
+      # 8. SSH 개인키 설정
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY= ${{ secrets.SSH_PRIVATE_KEY}}
+          UBUNTU_HOST: ${{ secrets.UBUNTU_HOST}}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/github_actions_ubuntu
+          chmod 600 ~/.ssh/github_actions_ubuntu
+
+          ssh-keyscan -H "$UBUNTU_HOST" >> ~/.ssh/known_hosts
+      # 9. Ubuntu 서버에 접속해 Docker 배포
+      - name: Deploy to Ubuntu
+        env:
+          UBUNTU_HOST: ${{ secrets.UBUNTU_HOST }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          printf '%s' "$DOCKER_TOKEN" | ssh -i ~/.ssh/github_actions_ubuntu ubuntu@"$UBUNTU_HOST" \
+            "docker login -u '$DOCKER_USERNAME' --password-stdin && \
+             docker pull jeongsujin/cicd-test:$IMAGE_TAG && \
+             (docker stop cicd-test || true) && \
+             (docker rm cicd-test || true) && \
+             docker run -d \
+               --name cicd-test \
+               -p 3000:3000 \
+               --restart unless-stopped \
+               jeongsujin/cicd-test:$IMAGE_TAG"
+
+
+
+      
 
 
 
