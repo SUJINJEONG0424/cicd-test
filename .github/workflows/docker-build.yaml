@@ -55,7 +55,7 @@ jobs:
       # 8. SSH 개인키 설정
       - name: Set up SSH
         env:
-          SSH_PRIVATE_KEY= ${{ secrets.SSH_PRIVATE_KEY}}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY}}
           UBUNTU_HOST: ${{ secrets.UBUNTU_HOST}}
         run: |
           mkdir -p ~/.ssh
