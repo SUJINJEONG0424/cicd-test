@@ -56,13 +56,13 @@ jobs:
       - name: Set up SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY}}
-          UBUNTU_HOST: ${{ secrets.UBUNTU_HOST}}
+       
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/github_actions_ubuntu
           chmod 600 ~/.ssh/github_actions_ubuntu
 
-          ssh-keyscan -H "$UBUNTU_HOST" >> ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/github_actions_ubuntu > /dev/null
       # 9. Ubuntu 서버에 접속해 Docker 배포
       - name: Deploy to Ubuntu
         env:
