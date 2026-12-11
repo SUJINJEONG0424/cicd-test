@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-  
 
 #2. 작업 권한 
 permissions:
