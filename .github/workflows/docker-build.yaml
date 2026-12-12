@@ -60,24 +60,14 @@ jobs:
           UBUNTU_HOST: ${{ secrets.UBUNTU_HOST }}
        
         run: | # SSH 설정 폴더 생성, # SSH 개인키 저장,  # 개인키 정상 여부 확인, # Ubuntu 서버 호스트 키 등록
-          # 1. Ubuntu IP 환경변수 확인
-          if [ -z "$UBUNTU_HOST" ]; then
-            echo "UBUNTU_HOST is empty"
-            exit 1
-          fi
-
-          echo "UBUNTU_HOST is configured"
-
+         
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/github_actions_ubuntu
           chmod 600 ~/.ssh/github_actions_ubuntu
           
-         
-          ssh-keygen -y -f ~/.ssh/github_actions_ubuntu > /dev/null
-
-          
+        
           ssh-keyscan -H "$UBUNTU_HOST" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
