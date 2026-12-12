@@ -58,19 +58,19 @@ jobs:
         env: #GitHub Secrets에 저장한 개인키를 환경변수로 가져옴
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY}}
        
-        run: |
-          # SSH 설정 폴더 생성
+        run: | # SSH 설정 폴더 생성, # SSH 개인키 저장,  # 개인키 정상 여부 확인, # Ubuntu 서버 호스트 키 등록
+         
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
-          # SSH 개인키 저장
+          
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/github_actions_ubuntu
           chmod 600 ~/.ssh/github_actions_ubuntu
           
-          # 개인키 정상 여부 확인
+         
           ssh-keygen -y -f ~/.ssh/github_actions_ubuntu > /dev/null
 
-          # Ubuntu 서버 호스트 키 등록
+          
           ssh-keyscan -H "$UBUNTU_HOST" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
